@@ -1,0 +1,10 @@
+---
+grid:
+  symbol: EUR_USD
+  lower_bound: 1.18
+  upper_bound: 1.22
+  step_size: 0.0025
+  capital_per_grid: 1000
+  base_currency: EUR
+  quote_currency: USD
+  max_orders: 24

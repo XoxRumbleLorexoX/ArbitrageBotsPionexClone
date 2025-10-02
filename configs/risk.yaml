@@ -1,0 +1,5 @@
+---
+risk:
+  max_daily_turnover_pct: 5
+  per_trade_risk_pct: 1
+  max_drawdown_pct: 10

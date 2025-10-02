@@ -1,0 +1,12 @@
+---
+arbitrage:
+  venues:
+    - oanda
+    - kraken
+    - coinbase
+  symbol: EUR_USD
+  notional: 10000
+  fee_bps: 2.0
+  slippage_bps: 1.0
+  triangular_pairs:
+    - [EUR_USD, USD_GBP, GBP_EUR]

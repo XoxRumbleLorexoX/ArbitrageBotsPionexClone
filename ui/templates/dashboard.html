@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UK Grid & Arbitrage Bot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-main: #0b1120;
+        --bg-panel: rgba(15, 23, 42, 0.75);
+        --bg-card: rgba(30, 41, 59, 0.85);
+        --border-soft: rgba(148, 163, 184, 0.12);
+        --primary: #22d3ee;
+        --primary-soft: rgba(34, 211, 238, 0.15);
+        --accent: #a855f7;
+        --text-main: #e2e8f0;
+        --text-soft: #94a3b8;
+        --success: #4ade80;
+        --danger: #f87171;
+        --warning: #fbbf24;
+        --shadow-strong: 0px 22px 45px rgba(15, 23, 42, 0.6);
+        --shadow-soft: 0px 18px 32px rgba(8, 145, 178, 0.2);
+        --radius-lg: 26px;
+        --radius-md: 18px;
+        --radius-sm: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Inter', sans-serif;
+        color: var(--text-main);
+        background: radial-gradient(circle at 0% 0%, rgba(168, 85, 247, 0.2), transparent 45%),
+          radial-gradient(circle at 100% 0%, rgba(34, 211, 238, 0.18), transparent 50%),
+          linear-gradient(180deg, #020617 0%, #0b1120 100%);
+      }
+
+      .app-shell {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 4rem;
+      }
+
+      header {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-lg);
+        padding: 2rem 2.5rem;
+        box-shadow: var(--shadow-strong);
+        backdrop-filter: blur(24px);
+      }
+
+      .title-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1.25rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .brand-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(168, 85, 247, 0.45));
+        display: grid;
+        place-items: center;
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 1.1rem;
+        letter-spacing: 0.05em;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--text-soft);
+        font-size: 0.98rem;
+        line-height: 1.6;
+      }
+
+      .quick-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .button-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid var(--border-soft);
+        border-radius: 999px;
+        padding: 0.65rem 1.2rem;
+        color: var(--text-main);
+        background: rgba(148, 163, 184, 0.08);
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .button-secondary:hover {
+        border-color: rgba(34, 211, 238, 0.25);
+        background: rgba(148, 163, 184, 0.14);
+      }
+
+      .content-grid {
+        display: grid;
+        gap: 1.8rem;
+        margin-top: 2.5rem;
+      }
+
+      .metrics-grid {
+        display: grid;
+        gap: 1.25rem;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      }
+
+      .metric-card {
+        padding: 1.5rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-soft);
+        background: var(--bg-card);
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .metric-label {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.78rem;
+        color: var(--text-soft);
+      }
+
+      .metric-value {
+        font-size: 2rem;
+        font-weight: 600;
+      }
+
+      .metric-trend {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.9rem;
+      }
+
+      .metric-trend.positive {
+        color: var(--success);
+      }
+
+      .metric-trend.neutral {
+        color: var(--warning);
+      }
+
+      .metric-trend.error {
+        color: var(--danger);
+      }
+
+      .panel {
+        background: var(--bg-panel);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-soft);
+        padding: 2rem 2.2rem;
+        backdrop-filter: blur(22px);
+        box-shadow: var(--shadow-strong);
+      }
+
+      .chart-container {
+        position: relative;
+        min-height: 320px;
+      }
+
+      #strategy-chart {
+        width: 100%;
+        height: 100%;
+      }
+
+      .blueprints-grid {
+        display: grid;
+        gap: 1.6rem;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      }
+
+      .blueprint-card {
+        position: relative;
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(15, 23, 42, 0.82);
+        padding: 1.7rem;
+        display: grid;
+        gap: 1rem;
+        overflow: hidden;
+        box-shadow: 0 24px 55px rgba(2, 6, 23, 0.6);
+      }
+
+      .blueprint-card::before {
+        content: '';
+        position: absolute;
+        inset: -40% 12% 45% -25%;
+        background: var(--blueprint-gradient, linear-gradient(135deg, rgba(34, 211, 238, 0.5), rgba(168, 85, 247, 0.35)));
+        opacity: 0.85;
+        filter: blur(42px);
+        transform: rotate(18deg);
+      }
+
+      .blueprint-card::after {
+        content: '';
+        position: absolute;
+        inset: 55% -45% -40% 40%;
+        background: radial-gradient(circle, rgba(34, 211, 238, 0.28), transparent 70%);
+        opacity: 0.7;
+        filter: blur(36px);
+      }
+
+      .blueprint-card > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .blueprint-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .blueprint-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .blueprint-meta {
+        display: grid;
+        gap: 0.45rem;
+        font-size: 0.9rem;
+        color: var(--text-soft);
+      }
+
+      .blueprint-meta strong {
+        color: var(--text-main);
+        font-weight: 600;
+      }
+
+      .blueprint-subtitle {
+        margin: 0.3rem 0 0;
+        font-size: 0.9rem;
+        color: var(--text-soft);
+      }
+
+      .blueprint-summary {
+        display: grid;
+        gap: 0.55rem;
+      }
+
+      .blueprint-headline {
+        font-size: 0.95rem;
+        color: var(--primary);
+      }
+
+      .blueprint-field {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.85rem;
+      }
+
+      .blueprint-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .blueprint-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(34, 211, 238, 0.16);
+        color: var(--text-main);
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .blueprint-badge.secondary {
+        background: rgba(168, 85, 247, 0.18);
+        color: #c084fc;
+      }
+
+      .blueprint-kpis {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.8rem;
+        margin-top: 0.3rem;
+      }
+
+      .blueprint-kpi {
+        display: grid;
+        gap: 0.25rem;
+        padding: 0.7rem 0.8rem;
+        border-radius: var(--radius-sm);
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+      }
+
+      .blueprint-kpi span:first-child {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-soft);
+      }
+
+      .blueprint-kpi span:last-child {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+
+      .blueprint-config {
+        display: grid;
+        gap: 0.35rem;
+        padding: 0.9rem 1rem;
+        border-radius: var(--radius-sm);
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        font-size: 0.82rem;
+        color: var(--text-soft);
+      }
+
+      .blueprint-config div {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.6rem;
+      }
+
+      .blueprint-config span:first-child {
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .blueprint-actions {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+
+      .blueprint-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        background: rgba(15, 23, 42, 0.6);
+        font-size: 0.82rem;
+        color: var(--text-soft);
+      }
+
+      .blueprint-toggle input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .blueprint-toggle-switch {
+        position: relative;
+        width: 44px;
+        height: 24px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.25);
+        transition: background 0.2s ease;
+      }
+
+      .blueprint-toggle-switch::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 4px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+        transition: transform 0.2s ease;
+      }
+
+      .blueprint-toggle input:checked + .blueprint-toggle-switch {
+        background: linear-gradient(135deg, rgba(34, 211, 238, 0.8), rgba(14, 165, 233, 0.7));
+      }
+
+      .blueprint-toggle input:checked + .blueprint-toggle-switch::after {
+        transform: translateX(18px);
+        background: #0ea5e9;
+      }
+
+      .button-ghost {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.55rem 1rem;
+        border-radius: 999px;
+        border: 1px solid rgba(34, 211, 238, 0.35);
+        background: rgba(34, 211, 238, 0.08);
+        color: var(--primary);
+        cursor: pointer;
+        transition: all 0.16s ease;
+        font-size: 0.85rem;
+      }
+
+      .button-ghost:hover {
+        background: rgba(34, 211, 238, 0.14);
+        box-shadow: 0 8px 22px rgba(34, 211, 238, 0.25);
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.3rem 0.7rem;
+        border-radius: 999px;
+        background: rgba(59, 130, 246, 0.18);
+        color: #60a5fa;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .code-block {
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: rgba(15, 23, 42, 0.85);
+        box-shadow: var(--shadow-soft);
+        overflow: hidden;
+      }
+
+      .code-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        background: rgba(15, 23, 42, 0.65);
+        font-size: 0.85rem;
+        color: var(--text-soft);
+      }
+
+      .code-body {
+        padding: 1rem;
+        overflow-x: auto;
+      }
+
+      .code-body code {
+        font-family: 'Fira Code', 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+        font-size: 0.85rem;
+        color: var(--text-main);
+        white-space: pre;
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .panel-title {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .table-wrap {
+        overflow: hidden;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(15, 23, 42, 0.55);
+      }
+
+      table {
+        width: 100%;
+        border-spacing: 0;
+        border-collapse: collapse;
+      }
+
+      thead {
+        background: rgba(148, 163, 184, 0.12);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 0.75rem;
+        color: var(--text-soft);
+      }
+
+      th,
+      td {
+        padding: 1rem 1.2rem;
+        text-align: left;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr:hover {
+        background: rgba(34, 211, 238, 0.05);
+      }
+
+      tbody tr.selected {
+        background: rgba(34, 211, 238, 0.12);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+      }
+
+      .pill.success {
+        background: rgba(74, 222, 128, 0.12);
+        color: var(--success);
+      }
+
+      .pill.warning {
+        background: rgba(251, 191, 36, 0.16);
+        color: var(--warning);
+      }
+
+      .pill.info {
+        background: rgba(34, 211, 238, 0.16);
+        color: var(--primary);
+      }
+
+      .events-list {
+        display: grid;
+        gap: 0.9rem;
+      }
+
+      .event-card {
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        background: rgba(15, 23, 42, 0.65);
+        padding: 1rem 1.1rem;
+        display: grid;
+        gap: 0.6rem;
+      }
+
+      .event-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+      }
+
+      .event-time {
+        font-size: 0.85rem;
+        color: var(--text-soft);
+        letter-spacing: 0.02em;
+      }
+
+      .event-message {
+        font-size: 0.95rem;
+        color: var(--text-main);
+      }
+
+      .event-payload {
+        font-family: 'Fira Code', 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+        font-size: 0.8rem;
+        background: rgba(2, 6, 23, 0.8);
+        border-radius: var(--radius-sm);
+        padding: 0.75rem;
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        color: var(--text-soft);
+        overflow-x: auto;
+      }
+
+      .action-row {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .button-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.75rem 1.3rem;
+        border-radius: 999px;
+        border: none;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        color: #020617;
+        cursor: pointer;
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+      }
+
+      .button-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0px 12px 32px rgba(34, 211, 238, 0.35);
+      }
+
+      .button-danger {
+        background: rgba(248, 113, 113, 0.18);
+        color: var(--danger);
+        border: 1px solid rgba(248, 113, 113, 0.35);
+        border-radius: 999px;
+        padding: 0.55rem 1.1rem;
+        cursor: pointer;
+        transition: all 0.16s ease;
+      }
+
+      .button-danger:hover {
+        background: rgba(248, 113, 113, 0.28);
+      }
+
+      form {
+        display: grid;
+        gap: 1.2rem;
+      }
+
+      .field-group {
+        display: grid;
+        gap: 0.55rem;
+      }
+
+      .select-wrapper {
+        position: relative;
+      }
+
+      .select-wrapper::after {
+        content: '\25BE';
+        position: absolute;
+        top: 50%;
+        right: 1rem;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: var(--text-soft);
+      }
+
+      label {
+        font-size: 0.85rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--text-soft);
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: rgba(15, 23, 42, 0.75);
+        color: var(--text-main);
+        transition: border 0.16s ease, box-shadow 0.16s ease;
+        appearance: none;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: rgba(34, 211, 238, 0.45);
+        box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+      }
+
+      .radio-group {
+        display: inline-flex;
+        background: rgba(148, 163, 184, 0.12);
+        border-radius: 999px;
+        padding: 0.25rem;
+      }
+
+      .radio-pill {
+        position: relative;
+      }
+
+      .radio-pill input {
+        appearance: none;
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+
+      .radio-pill span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.55rem 1.3rem;
+        border-radius: 999px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--text-soft);
+        transition: all 0.18s ease;
+      }
+
+      .radio-pill input:checked + span {
+        background: linear-gradient(135deg, var(--primary), rgba(34, 211, 238, 0.6));
+        color: #020617;
+        box-shadow: 0px 10px 24px rgba(34, 211, 238, 0.35);
+      }
+
+      .field-group.toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .toggle-label {
+        font-size: 0.85rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--text-soft);
+      }
+
+      .toggle-control {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        width: 50px;
+        height: 28px;
+      }
+
+      .toggle-control input {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        margin: 0;
+        cursor: pointer;
+      }
+
+      .toggle-track {
+        position: relative;
+        width: 50px;
+        height: 28px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.25);
+        transition: background 0.2s ease;
+      }
+
+      .toggle-thumb {
+        position: absolute;
+        top: 3px;
+        left: 4px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.2s ease;
+      }
+
+      .toggle-control input:checked + .toggle-track {
+        background: rgba(34, 211, 238, 0.45);
+      }
+
+      .toggle-control input:checked + .toggle-track .toggle-thumb {
+        transform: translateX(21px);
+        background: var(--primary);
+      }
+
+      .form-footer {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .empty-state {
+        padding: 2.5rem;
+        text-align: center;
+        color: var(--text-soft);
+      }
+
+      .toast-container {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        display: grid;
+        gap: 0.75rem;
+        z-index: 999;
+      }
+
+      .toast {
+        min-width: 240px;
+        padding: 0.85rem 1.1rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        background: rgba(15, 23, 42, 0.92);
+        color: var(--text-main);
+        font-size: 0.9rem;
+        box-shadow: var(--shadow-soft);
+        animation: slide-in 0.2s ease;
+      }
+
+      .toast.success {
+        border-color: rgba(74, 222, 128, 0.4);
+      }
+
+      .toast.error {
+        border-color: rgba(248, 113, 113, 0.45);
+      }
+
+      @keyframes slide-in {
+        from {
+          transform: translateY(-10px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .app-shell {
+          padding: 1.5rem 1.25rem 3rem;
+        }
+
+        header {
+          padding: 1.6rem;
+        }
+
+        .panel {
+          padding: 1.6rem 1.5rem;
+        }
+
+        .content-grid {
+          gap: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast-root" class="toast-container"></div>
+    <div class="app-shell">
+      <header>
+        <div class="title-row">
+          <div class="brand">
+            <div class="brand-icon">GA</div>
+            <div>
+              <h1>Strategy Control Center</h1>
+              <p class="subtitle">
+                Monitor live positions, launch Pionex-inspired grid runs, and coordinate arbitrage executions from one streamlined cockpit.
+              </p>
+            </div>
+          </div>
+          <div class="quick-actions">
+            <button id="refresh-button" class="button-secondary" type="button">
+              &#x21bb; Refresh Data
+            </button>
+            <a class="button-secondary" href="/docs" target="_blank" rel="noopener">
+              API Reference
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-grid">
+        <section class="metrics-grid">
+          <article class="metric-card">
+            <span class="metric-label">Live strategies</span>
+            <strong id="metric-total" class="metric-value">0</strong>
+            <span id="metric-total-trend" class="metric-trend neutral">Awaiting data</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Running bots</span>
+            <strong id="metric-running" class="metric-value">0</strong>
+            <span class="metric-trend">Active positions in market</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Grid engines</span>
+            <strong id="metric-grid" class="metric-value">0</strong>
+            <span class="metric-trend">Configured for range bound markets</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Arbitrage legs</span>
+            <strong id="metric-arb" class="metric-value">0</strong>
+            <span class="metric-trend">Latency sensitive opportunities</span>
+          </article>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Live performance preview</h2>
+            <span class="subtitle">Switch strategy types to explore projected P&L corridors.</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="strategy-chart" aria-label="Strategy performance chart" role="img"></canvas>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Active roster</h2>
+            <span class="subtitle">Real-time snapshot of running bots.</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Strategy</th>
+                  <th>Symbol</th>
+                  <th>Venue</th>
+                  <th>Status</th>
+                  <th>Realised PnL</th>
+                  <th>Unrealised PnL</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="strategy-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Execution timeline</h2>
+            <span class="subtitle">Live activity feed for the selected strategy.</span>
+          </div>
+          <div id="events-empty" class="empty-state">
+            Select a strategy to inspect heartbeat, fills, and lifecycle events.
+          </div>
+          <div id="events-list" class="events-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Launch a strategy</h2>
+          </div>
+          <form id="start-strategy-form">
+            <div class="field-group">
+              <label>Strategy type</label>
+              <div class="radio-group">
+                <label class="radio-pill">
+                  <input type="radio" name="name" value="grid" checked />
+                  <span>Grid</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="name" value="arbitrage" />
+                  <span>Arbitrage</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Trading symbol</label>
+              <div class="select-wrapper">
+                <select name="symbol" id="symbol-select">
+                  {% for symbol in available_symbols %}
+                  <option value="{{ symbol }}">{{ symbol }}</option>
+                  {% endfor %}
+                  <option value="__custom__">Custom symbol...</option>
+                </select>
+              </div>
+              <input
+                type="text"
+                id="custom-symbol-input"
+                name="symbol_custom"
+                placeholder="Enter custom symbol"
+                style="display: none; margin-top: 0.75rem"
+              />
+            </div>
+
+            <div class="field-group">
+              <label>Venue</label>
+              <input type="text" name="venue" placeholder="e.g. binance" required />
+            </div>
+
+            <div class="field-group">
+              <label>Config path (optional)</label>
+              <input type="text" name="config_path" placeholder="configs/grid/btc-usdt.yaml" />
+            </div>
+
+            <div class="field-group toggle">
+              <span class="toggle-label">Enabled</span>
+              <label class="toggle-control">
+                <input id="enabled-toggle" type="checkbox" name="enabled" checked />
+                <span class="toggle-track">
+                  <span class="toggle-thumb"></span>
+                </span>
+              </label>
+            </div>
+
+            <div class="form-footer">
+              <button class="button-primary" type="submit">Deploy strategy</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Strategy blueprints</h2>
+            <span class="subtitle">Launch curated presets instantly or load them into the form for tweaks.</span>
+          </div>
+          <div class="blueprints-grid" id="blueprints-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" integrity="sha384-O9dsmBuVKyIcJmieJpugqblI+WZTS+FZHR4dC3fHJ2SRpvN+814/Hv8MWf3Ojnoh" crossorigin="anonymous"></script>
+    <script>
+      const API_BASE = '/api';
+      const availableSymbols = {{ available_symbols | tojson | safe }};
+      const strategyBlueprints = {{ strategy_blueprints | tojson | safe }};
+      const state = {
+        strategies: {{ strategies | tojson | safe }},
+        counts: {{ strategy_counts | tojson | safe }},
+        lastTotal: null,
+        selectedType: 'grid',
+        chart: null,
+        selectedStrategyId: null,
+        events: [],
+      };
+
+      const API_KEY_STORAGE_KEY = 'uk_grid_api_key';
+      let apiKey = localStorage.getItem(API_KEY_STORAGE_KEY) || '';
+      const blueprintSettings = {};
+      const chartHistory = {};
+
+      const blueprintThemes = [
+        {
+          gradient: 'linear-gradient(135deg, rgba(34, 211, 238, 0.55), rgba(30, 64, 175, 0.55))',
+          category: 'AI Optimized',
+          risk: 'Low volatility',
+          roi: '18% APR',
+          cadence: 'Hourly bands',
+          capital: '$2k min',
+        },
+        {
+          gradient: 'linear-gradient(135deg, rgba(250, 204, 21, 0.6), rgba(249, 115, 22, 0.45))',
+          category: 'Income focus',
+          risk: 'Medium risk',
+          roi: '24% APR',
+          cadence: '4h rebalance',
+          capital: '$1.5k min',
+        },
+        {
+          gradient: 'linear-gradient(135deg, rgba(236, 72, 153, 0.55), rgba(147, 51, 234, 0.55))',
+          category: 'Momentum',
+          risk: 'High risk',
+          roi: '36% APR',
+          cadence: 'Fast lane',
+          capital: '$800 min',
+        },
+        {
+          gradient: 'linear-gradient(135deg, rgba(74, 222, 128, 0.55), rgba(16, 185, 129, 0.55))',
+          category: 'Rebalance',
+          risk: 'Capital shield',
+          roi: '15% APR',
+          cadence: 'Mid-term',
+          capital: '$1k min',
+        },
+        {
+          gradient: 'linear-gradient(135deg, rgba(59, 130, 246, 0.55), rgba(14, 165, 233, 0.55))',
+          category: 'Liquidity mining',
+          risk: 'Medium risk',
+          roi: '28% APR',
+          cadence: 'Adaptive grid',
+          capital: '$3k min',
+        },
+        {
+          gradient: 'linear-gradient(135deg, rgba(251, 191, 36, 0.6), rgba(244, 114, 182, 0.5))',
+          category: 'Arb spread',
+          risk: 'Low risk',
+          roi: '12% APR',
+          cadence: 'Triangular',
+          capital: '$4k min',
+        },
+        {
+          gradient: 'linear-gradient(135deg, rgba(248, 113, 113, 0.55), rgba(249, 168, 212, 0.45))',
+          category: 'Scalping',
+          risk: 'Aggressive',
+          roi: '42% APR',
+          cadence: 'Ultra fast',
+          capital: '$600 min',
+        },
+        {
+          gradient: 'linear-gradient(135deg, rgba(14, 116, 144, 0.6), rgba(56, 189, 248, 0.5))',
+          category: 'Neutral hedge',
+          risk: 'Low risk',
+          roi: '10% APR',
+          cadence: 'Hedge bands',
+          capital: '$5k min',
+        },
+        {
+          gradient: 'linear-gradient(135deg, rgba(196, 181, 253, 0.55), rgba(167, 139, 250, 0.5))',
+          category: 'Auto pilot',
+          risk: 'Risk balanced',
+          roi: '21% APR',
+          cadence: 'AI decisioning',
+          capital: '$1.2k min',
+        },
+        {
+          gradient: 'linear-gradient(135deg, rgba(251, 113, 133, 0.55), rgba(249, 115, 22, 0.5))',
+          category: 'Flash grid',
+          risk: 'Turbo',
+          roi: '48% APR',
+          cadence: 'Minute ticks',
+          capital: '$900 min',
+        },
+      ];
+
+      const selectors = {
+        tableBody: document.getElementById('strategy-table-body'),
+        metricTotal: document.getElementById('metric-total'),
+        metricRunning: document.getElementById('metric-running'),
+        metricGrid: document.getElementById('metric-grid'),
+        metricArb: document.getElementById('metric-arb'),
+        metricTotalTrend: document.getElementById('metric-total-trend'),
+        refreshButton: document.getElementById('refresh-button'),
+        apiKeyButton: document.getElementById('api-key-button'),
+        form: document.getElementById('start-strategy-form'),
+        toastRoot: document.getElementById('toast-root'),
+        chartCanvas: document.getElementById('strategy-chart'),
+        blueprintsGrid: document.getElementById('blueprints-grid'),
+        symbolSelect: document.getElementById('symbol-select'),
+        customSymbolInput: document.getElementById('custom-symbol-input'),
+        strategyRadios: document.querySelectorAll('input[name="name"]'),
+        venueInput: document.querySelector('input[name="venue"]'),
+        configInput: document.querySelector('input[name="config_path"]'),
+        eventsList: document.getElementById('events-list'),
+        eventsEmpty: document.getElementById('events-empty'),
+      };
+
+      function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        selectors.toastRoot.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          toast.addEventListener('transitionend', () => toast.remove());
+        }, 2600);
+      }
+
+      function refreshApiKeyButton() {
+        if (!selectors.apiKeyButton) {
+          return;
+        }
+        selectors.apiKeyButton.textContent = apiKey ? '🔓 Clear API Key' : '🔑 API Key';
+        selectors.apiKeyButton.dataset.state = apiKey ? 'set' : 'unset';
+      }
+
+      function applyApiKey(value) {
+        apiKey = value.trim();
+        if (apiKey) {
+          localStorage.setItem(API_KEY_STORAGE_KEY, apiKey);
+          showToast('API key applied');
+        } else {
+          localStorage.removeItem(API_KEY_STORAGE_KEY);
+          showToast('API key cleared', 'info');
+        }
+        refreshApiKeyButton();
+      }
+
+      selectors.apiKeyButton?.addEventListener('click', () => {
+        const stateFlag = selectors.apiKeyButton.dataset.state;
+        if (stateFlag === 'set') {
+          applyApiKey('');
+          return;
+        }
+        const entered = window.prompt('Enter the API key to authorize control actions:', apiKey);
+        if (entered !== null) {
+          applyApiKey(entered);
+        }
+      });
+
+      function withAuthHeaders(base = {}) {
+        const headers = { ...base };
+        if (apiKey) {
+          headers['X-API-Key'] = apiKey;
+        }
+        return headers;
+      }
+
+      function formatCurrency(value) {
+        if (value === null || value === undefined) {
+          return '—';
+        }
+        const numeric = Number(value);
+        if (Number.isNaN(numeric)) {
+          return String(value);
+        }
+        const formatter = new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: 'USD',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+        return formatter.format(numeric);
+      }
+
+      function renderStrategies() {
+        const { tableBody } = selectors;
+        tableBody.innerHTML = '';
+        if (!state.strategies.length) {
+          const empty = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.colSpan = 7;
+          cell.className = 'empty-state';
+          cell.textContent = 'No strategies running. Launch one below to get started.';
+          empty.appendChild(cell);
+          tableBody.appendChild(empty);
+          selectors.eventsEmpty.style.display = 'block';
+          selectors.eventsEmpty.textContent = 'Select a strategy to inspect heartbeat, fills, and lifecycle events.';
+          selectors.eventsList.innerHTML = '';
+          return;
+        }
+
+        state.strategies.forEach((strategy) => {
+          const row = document.createElement('tr');
+          row.dataset.strategyId = strategy.id;
+          if (strategy.id === state.selectedStrategyId) {
+            row.classList.add('selected');
+          }
+
+          const nameCell = document.createElement('td');
+          nameCell.textContent = strategy.name.charAt(0).toUpperCase() + strategy.name.slice(1);
+
+          const symbolCell = document.createElement('td');
+          symbolCell.textContent = strategy.symbol;
+
+          const venueCell = document.createElement('td');
+          venueCell.textContent = strategy.venue;
+
+          const statusCell = document.createElement('td');
+          const pill = document.createElement('span');
+          const status = strategy.status || 'unknown';
+          if (status === 'running') {
+            pill.className = 'pill success';
+          } else if (status === 'pending') {
+            pill.className = 'pill info';
+          } else if (status === 'failed') {
+            pill.className = 'pill warning';
+          } else {
+            pill.className = 'pill warning';
+          }
+          pill.textContent = status.toUpperCase();
+          statusCell.appendChild(pill);
+
+          const realisedCell = document.createElement('td');
+          realisedCell.textContent = formatCurrency(strategy.metrics?.realised_pnl ?? strategy.metrics?.realised ?? 0);
+
+          const unrealisedCell = document.createElement('td');
+          unrealisedCell.textContent = formatCurrency(strategy.metrics?.unrealised_pnl ?? strategy.metrics?.unrealised ?? 0);
+
+          const actionCell = document.createElement('td');
+          actionCell.className = 'action-row';
+          const viewButton = document.createElement('button');
+          viewButton.type = 'button';
+          viewButton.className = 'button-secondary';
+          viewButton.textContent = 'View events';
+          viewButton.addEventListener('click', async (event) => {
+            event.stopPropagation();
+            await selectStrategy(strategy.id);
+          });
+          const stopButton = document.createElement('button');
+          stopButton.type = 'button';
+          stopButton.className = 'button-danger';
+          stopButton.textContent = 'Stop';
+          stopButton.addEventListener('click', (event) => {
+            event.stopPropagation();
+            stopStrategy(strategy);
+          });
+          actionCell.append(viewButton, stopButton);
+
+          row.append(nameCell, symbolCell, venueCell, statusCell, realisedCell, unrealisedCell, actionCell);
+          row.addEventListener('click', () => selectStrategy(strategy.id));
+          tableBody.appendChild(row);
+        });
+      }
+
+      function renderBlueprints() {
+        const container = selectors.blueprintsGrid;
+        if (!container) {
+          return;
+        }
+        container.innerHTML = '';
+        if (!strategyBlueprints.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'No blueprints detected. Populate configs/strategies.yaml to expose presets.';
+          container.appendChild(empty);
+          return;
+        }
+
+        strategyBlueprints.forEach((blueprint, index) => {
+          const theme = blueprintThemes[index % blueprintThemes.length];
+          const key = `${blueprint.name}:${blueprint.symbol}:${blueprint.venue}`;
+          if (!blueprintSettings[key]) {
+            blueprintSettings[key] = { autoCompound: true, smartShield: blueprint.name === 'arbitrage' };
+          }
+
+          const card = document.createElement('article');
+          card.className = 'blueprint-card';
+          card.style.setProperty('--blueprint-gradient', theme.gradient);
+
+          const header = document.createElement('div');
+          header.className = 'blueprint-header';
+
+          const titleWrap = document.createElement('div');
+          const readableName = (blueprint.name || 'Strategy').replace(/^(.)/, (match) => match.toUpperCase());
+          const title = document.createElement('h3');
+          title.className = 'blueprint-title';
+          title.textContent = `${readableName} bot`;
+
+          const subtitle = document.createElement('p');
+          subtitle.className = 'blueprint-subtitle';
+          subtitle.textContent = theme.cadence;
+
+          titleWrap.append(title, subtitle);
+
+          const badges = document.createElement('div');
+          badges.className = 'blueprint-badges';
+          badges.innerHTML = `
+            <span class="blueprint-badge">${theme.category}</span>
+            <span class="blueprint-badge secondary">${theme.risk}</span>
+          `;
+
+          header.append(titleWrap, badges);
+
+          const summaryWrap = document.createElement('div');
+          summaryWrap.className = 'blueprint-summary';
+
+          const headline = document.createElement('div');
+          headline.className = 'blueprint-headline';
+          if (blueprint.summary?.headline) {
+            headline.textContent = blueprint.summary.headline;
+          } else if (blueprint.symbol) {
+            headline.textContent = `Symbol focus: ${blueprint.symbol}`;
+          } else {
+            headline.textContent = 'Curated parameters ready to launch';
+          }
+          summaryWrap.appendChild(headline);
+
+          const summaryFields = blueprint.summary?.fields || [];
+          summaryFields.forEach((field) => {
+            const row = document.createElement('div');
+            row.className = 'blueprint-field';
+            row.innerHTML = `<span>${field.label}</span><span>${field.value}</span>`;
+            summaryWrap.appendChild(row);
+          });
+
+          const meta = document.createElement('div');
+          meta.className = 'blueprint-meta';
+          meta.innerHTML = `
+            <div><strong>Symbol:</strong> ${blueprint.symbol || '-'}</div>
+            <div><strong>Venue:</strong> ${blueprint.venue || '-'}</div>
+            <div><strong>Config file:</strong> ${blueprint.config_path || 'n/a'}</div>
+          `;
+
+          const kpis = document.createElement('div');
+          kpis.className = 'blueprint-kpis';
+          kpis.innerHTML = `
+            <div class="blueprint-kpi"><span>Projected APR</span><span>${theme.roi}</span></div>
+            <div class="blueprint-kpi"><span>Risk profile</span><span>${theme.risk}</span></div>
+            <div class="blueprint-kpi"><span>Capital guide</span><span>${theme.capital}</span></div>
+          `;
+
+          const toggleStack = document.createElement('div');
+          toggleStack.style.display = 'grid';
+          toggleStack.style.gap = '0.6rem';
+
+          const autoCompoundToggle = document.createElement('label');
+          autoCompoundToggle.className = 'blueprint-toggle';
+          autoCompoundToggle.innerHTML = `
+            <span>Auto compound</span>
+            <span class="blueprint-toggle-switch"></span>
+          `;
+          const autoCompoundInput = document.createElement('input');
+          autoCompoundInput.type = 'checkbox';
+          autoCompoundInput.checked = blueprintSettings[key].autoCompound;
+          autoCompoundToggle.insertBefore(autoCompoundInput, autoCompoundToggle.lastElementChild);
+          autoCompoundInput.addEventListener('change', () => {
+            blueprintSettings[key].autoCompound = autoCompoundInput.checked;
+          });
+
+          const shieldToggle = document.createElement('label');
+          shieldToggle.className = 'blueprint-toggle';
+          shieldToggle.innerHTML = `
+            <span>Smart shield</span>
+            <span class="blueprint-toggle-switch"></span>
+          `;
+          const shieldInput = document.createElement('input');
+          shieldInput.type = 'checkbox';
+          shieldInput.checked = blueprintSettings[key].smartShield;
+          shieldToggle.insertBefore(shieldInput, shieldToggle.lastElementChild);
+          shieldInput.addEventListener('change', () => {
+            blueprintSettings[key].smartShield = shieldInput.checked;
+          });
+
+          toggleStack.append(autoCompoundToggle, shieldToggle);
+
+          const configRoot =
+            blueprint.config && typeof blueprint.config === 'object'
+              ? blueprint.config[blueprint.name] ?? blueprint.config
+              : null;
+          const configDetails = document.createElement('div');
+          if (configRoot && typeof configRoot === 'object') {
+            const entries = Object.entries(configRoot).filter(([, value]) =>
+              ['string', 'number', 'boolean'].includes(typeof value)
+            );
+            if (entries.length) {
+              configDetails.className = 'blueprint-config';
+              entries.slice(0, 6).forEach(([keyName, value]) => {
+                const item = document.createElement('div');
+                item.innerHTML = `<span>${keyName.replace(/_/g, ' ')}</span><span>${value}</span>`;
+                configDetails.appendChild(item);
+              });
+            }
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'blueprint-actions';
+
+          const loadButton = document.createElement('button');
+          loadButton.type = 'button';
+          loadButton.className = 'button-ghost';
+          loadButton.dataset.blueprintIndex = index;
+          loadButton.innerHTML = '&#x279C; Load preset';
+          loadButton.addEventListener('click', () => applyBlueprint(index));
+
+          const deployButton = document.createElement('button');
+          deployButton.type = 'button';
+          deployButton.className = 'button-primary';
+          deployButton.textContent = 'Deploy now';
+          deployButton.addEventListener('click', () => deployBlueprint(index));
+
+          actions.append(loadButton, deployButton);
+
+          card.append(header, summaryWrap, meta, kpis, toggleStack);
+          if (configDetails.childElementCount) {
+            card.appendChild(configDetails);
+          }
+          card.append(actions);
+
+          container.appendChild(card);
+        });
+      }
+
+      function generateMockSeries(type) {
+        const points = 24;
+        const labels = [];
+        const base = type === 'grid' ? 1 : 0.4;
+        const amplitude = type === 'grid' ? 0.12 : 0.28;
+        const drift = type === 'grid' ? 0.004 : 0.015;
+        const midpoint = [];
+        const upper = [];
+        const lower = [];
+        let cursor = base;
+        for (let i = 0; i < points; i += 1) {
+          labels.push(`T+${i}`);
+          const swing = Math.sin(i / (type === 'grid' ? 1.6 : 1.2)) * amplitude;
+          cursor += drift;
+          const value = Math.max(0, cursor + swing);
+          midpoint.push(Number(value.toFixed(3)));
+          upper.push(Number((value + amplitude * 1.6).toFixed(3)));
+          lower.push(Number(Math.max(0, value - amplitude * 1.6).toFixed(3)));
+        }
+        return { labels, midpoint, upper, lower };
+      }
+
+      function buildChartDataset(type) {
+        const series = generateMockSeries(type);
+        return {
+          labels: series.labels,
+          datasets: [
+            {
+              label: 'Projected NAV',
+              data: series.midpoint,
+              borderColor: 'rgba(34, 211, 238, 0.9)',
+              backgroundColor: 'rgba(34, 211, 238, 0.2)',
+              fill: false,
+              tension: 0.35,
+              borderWidth: 2,
+            },
+            {
+              label: 'Upper band',
+              data: series.upper,
+              borderColor: 'rgba(168, 85, 247, 0.8)',
+              borderDash: [6, 6],
+              borderWidth: 1.5,
+              fill: false,
+              tension: 0.3,
+            },
+            {
+              label: 'Lower band',
+              data: series.lower,
+              borderColor: 'rgba(248, 113, 113, 0.6)',
+              borderDash: [6, 6],
+              borderWidth: 1.5,
+              fill: false,
+              tension: 0.3,
+            },
+          ],
+        };
+      }
+
+      function applyChartDataset(dataset) {
+        const ChartJS = window.Chart;
+        if (!selectors.chartCanvas || !ChartJS) {
+          return;
+        }
+        if (!state.chart) {
+          state.chart = new ChartJS(selectors.chartCanvas, {
+            type: 'line',
+            data: dataset,
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  labels: {
+                    color: '#e2e8f0',
+                    boxWidth: 18,
+                    usePointStyle: true,
+                  },
+                },
+                tooltip: {
+                  backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                  borderColor: 'rgba(34, 211, 238, 0.2)',
+                  borderWidth: 1,
+                  titleColor: '#22d3ee',
+                  bodyColor: '#e2e8f0',
+                },
+              },
+              scales: {
+                x: {
+                  ticks: {
+                    color: '#94a3b8',
+                    maxRotation: 0,
+                  },
+                  grid: {
+                    color: 'rgba(148, 163, 184, 0.1)',
+                  },
+                },
+                y: {
+                  ticks: {
+                    color: '#94a3b8',
+                    callback: (value) => Number(value).toFixed(2),
+                  },
+                  grid: {
+                    color: 'rgba(148, 163, 184, 0.1)',
+                  },
+                },
+              },
+            },
+          });
+        } else {
+          state.chart.data.labels = dataset.labels;
+          state.chart.data.datasets = dataset.datasets;
+          state.chart.update();
+        }
+      }
+
+      function refreshChart(type) {
+        applyChartDataset(buildChartDataset(type));
+      }
+
+      function buildDatasetFromEvents(events) {
+        const points = events
+          .filter((event) => event.payload && event.payload.metrics)
+          .map((event) => ({
+            timestamp: new Date(event.created_at),
+            realised: Number(event.payload.metrics.realised_pnl ?? event.payload.metrics.realised ?? 0),
+            unrealised: Number(event.payload.metrics.unrealised_pnl ?? event.payload.metrics.unrealised ?? 0),
+          }))
+          .reverse();
+
+        if (!points.length) {
+          return null;
+        }
+
+        return {
+          labels: points.map((point) =>
+            point.timestamp.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          ),
+          datasets: [
+            {
+              label: 'Realised PnL',
+              data: points.map((point) => point.realised),
+              borderColor: 'rgba(34, 211, 238, 0.9)',
+              backgroundColor: 'rgba(34, 211, 238, 0.25)',
+              fill: false,
+              tension: 0.3,
+              borderWidth: 2,
+            },
+            {
+              label: 'Unrealised PnL',
+              data: points.map((point) => point.unrealised),
+              borderColor: 'rgba(168, 85, 247, 0.8)',
+              backgroundColor: 'rgba(168, 85, 247, 0.15)',
+              fill: false,
+              tension: 0.3,
+              borderDash: [6, 6],
+              borderWidth: 1.5,
+            },
+          ],
+        };
+      }
+
+      function buildDatasetFromHistory(strategyId) {
+        const history = chartHistory[strategyId];
+        if (!history || !history.length) {
+          return null;
+        }
+        const points = history.slice(-60);
+        return {
+          labels: points.map((point) =>
+            new Date(point.timestamp).toLocaleTimeString(undefined, {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            })
+          ),
+          datasets: [
+            {
+              label: 'Realised PnL',
+              data: points.map((point) => point.realised),
+              borderColor: 'rgba(34, 211, 238, 0.9)',
+              backgroundColor: 'rgba(34, 211, 238, 0.2)',
+              fill: false,
+              tension: 0.25,
+              borderWidth: 2,
+            },
+            {
+              label: 'Unrealised PnL',
+              data: points.map((point) => point.unrealised),
+              borderColor: 'rgba(168, 85, 247, 0.78)',
+              backgroundColor: 'rgba(168, 85, 247, 0.15)',
+              fill: false,
+              tension: 0.25,
+              borderDash: [6, 6],
+              borderWidth: 1.5,
+            },
+          ],
+        };
+      }
+
+      function updateMetrics() {
+        const total = state.counts?.total ?? state.strategies.length;
+        const running = state.counts?.running ?? state.strategies.filter((s) => s.status === 'running').length;
+        const grid = state.strategies.filter((s) => s.name === 'grid').length;
+        const arbitrage = state.strategies.filter((s) => s.name === 'arbitrage').length;
+
+        selectors.metricTotal.textContent = total;
+        selectors.metricRunning.textContent = running;
+        selectors.metricGrid.textContent = grid;
+        selectors.metricArb.textContent = arbitrage;
+
+        const trend = selectors.metricTotalTrend;
+        if (state.lastTotal === null) {
+          trend.textContent = 'Baseline snapshot established';
+          trend.className = 'metric-trend neutral';
+        } else if (total > state.lastTotal) {
+          trend.textContent = `+${total - state.lastTotal} deployed since last check`;
+          trend.className = 'metric-trend positive';
+        } else if (total < state.lastTotal) {
+          trend.textContent = `${state.lastTotal - total} strategy cleared`;
+          trend.className = 'metric-trend error';
+        } else {
+          trend.textContent = 'Stable since last refresh';
+          trend.className = 'metric-trend neutral';
+        }
+
+        state.lastTotal = total;
+      }
+
+      async function fetchStrategies() {
+        try {
+          selectors.refreshButton.disabled = true;
+          selectors.refreshButton.textContent = 'Refreshing...';
+          const response = await fetch(`${API_BASE}/strategies`, {
+            headers: withAuthHeaders(),
+          });
+          if (!response.ok) {
+            throw new Error('Unable to fetch strategies');
+          }
+          const data = await response.json();
+          state.strategies = data.items || [];
+
+          const liveIds = new Set(state.strategies.map((item) => item.id));
+          Object.keys(chartHistory).forEach((id) => {
+            if (!liveIds.has(id)) {
+              delete chartHistory[id];
+            }
+          });
+
+          state.strategies.forEach((item) => {
+            const metrics = item.metrics || {};
+            const history = chartHistory[item.id] || (chartHistory[item.id] = []);
+            history.push({
+              timestamp: Date.now(),
+              realised: Number(metrics.realised_pnl ?? metrics.realised ?? 0),
+              unrealised: Number(metrics.unrealised_pnl ?? metrics.unrealised ?? 0),
+            });
+            if (history.length > 120) {
+              history.shift();
+            }
+          });
+          state.counts = { total: data.total ?? state.strategies.length, running: data.running ?? 0 };
+          renderStrategies();
+          updateMetrics();
+          if (state.selectedStrategyId) {
+            const historyDataset = buildDatasetFromHistory(state.selectedStrategyId);
+            if (historyDataset) {
+              applyChartDataset(historyDataset);
+            }
+          }
+          if (state.selectedStrategyId) {
+            await fetchEvents(state.selectedStrategyId, { suppressToast: true });
+          }
+          showToast('Strategy roster updated');
+        } catch (error) {
+          console.error(error);
+          showToast('Failed to refresh strategies', 'error');
+        } finally {
+          selectors.refreshButton.disabled = false;
+          selectors.refreshButton.textContent = '\u21bb Refresh Data';
+        }
+      }
+
+      async function fetchEvents(strategyId, { suppressToast = false } = {}) {
+        try {
+          const response = await fetch(`${API_BASE}/strategies/${strategyId}/events?limit=50`, {
+            headers: withAuthHeaders(),
+          });
+          if (response.status === 404) {
+            state.events = [];
+            renderEvents();
+            if (!suppressToast) {
+              showToast('Strategy no longer exists on the server', 'info');
+            }
+            return;
+          }
+          if (!response.ok) {
+            const payload = await response.json().catch(() => ({}));
+            const detail = payload.detail || 'Unable to fetch events';
+            throw new Error(detail);
+          }
+          state.events = await response.json();
+          renderEvents();
+        } catch (error) {
+          console.error(error);
+          if (!suppressToast) {
+            showToast(error.message || 'Failed to load events', 'error');
+          }
+        }
+      }
+
+      function renderEvents() {
+        const { eventsList, eventsEmpty } = selectors;
+        eventsList.innerHTML = '';
+        if (!state.selectedStrategyId) {
+          eventsEmpty.style.display = 'block';
+          eventsEmpty.textContent = 'Select a strategy to inspect heartbeat, fills, and lifecycle events.';
+          return;
+        }
+        if (!state.events.length) {
+          eventsEmpty.style.display = 'block';
+          eventsEmpty.textContent = 'No events recorded yet for this strategy.';
+          return;
+        }
+        eventsEmpty.style.display = 'none';
+        state.events.forEach((event) => {
+          const card = document.createElement('div');
+          card.className = 'event-card';
+
+          const header = document.createElement('div');
+          header.className = 'event-header';
+
+          const level = document.createElement('span');
+          level.className = 'pill info';
+          level.textContent = event.level.toUpperCase();
+
+          const time = document.createElement('span');
+          time.className = 'event-time';
+          time.textContent = new Date(event.created_at).toLocaleString();
+
+          header.append(level, time);
+
+          const message = document.createElement('div');
+          message.className = 'event-message';
+          message.textContent = event.message;
+
+          card.append(header, message);
+
+          if (event.payload) {
+            const payload = document.createElement('pre');
+            payload.className = 'event-payload';
+            payload.textContent = JSON.stringify(event.payload, null, 2);
+            card.appendChild(payload);
+          }
+
+          eventsList.appendChild(card);
+        });
+
+        const dataset = buildDatasetFromEvents(state.events);
+        if (dataset) {
+          applyChartDataset(dataset);
+        } else if (state.selectedStrategyId) {
+          const historyDataset = buildDatasetFromHistory(state.selectedStrategyId);
+          if (historyDataset) {
+            applyChartDataset(historyDataset);
+          } else {
+            refreshChart(state.selectedType);
+          }
+        }
+      }
+
+      async function stopStrategy(strategy) {
+        try {
+          const payload = {
+            name: strategy.name,
+            symbol: strategy.symbol,
+            venue: strategy.venue,
+            enabled: strategy.enabled,
+            config_path: strategy.config_path || null,
+          };
+          const response = await fetch(`${API_BASE}/strategies/stop`, {
+            method: 'POST',
+            headers: withAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(payload),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (response.status === 404) {
+            showToast('Strategy already inactive', 'info');
+            await fetchStrategies();
+            return;
+          }
+          if (!response.ok) {
+            throw new Error(data.detail || 'Stop request failed');
+          }
+          showToast(`${strategy.symbol} ${strategy.name} halted`);
+          await fetchStrategies();
+          state.strategies = state.strategies.filter((item) => item.id !== strategy.id);
+          delete chartHistory[strategy.id];
+          if (state.selectedStrategyId === strategy.id) {
+            state.selectedStrategyId = null;
+            applyChartDataset(buildChartDataset(state.selectedType));
+          }
+          updateMetrics();
+          renderStrategies();
+        } catch (error) {
+          console.error(error);
+          showToast(error.message, 'error');
+        }
+      }
+
+      async function selectStrategy(strategyId) {
+        state.selectedStrategyId = strategyId;
+        const selected = state.strategies.find((item) => item.id === strategyId);
+        if (selected?.name) {
+          state.selectedType = selected.name;
+        }
+        renderStrategies();
+        await fetchEvents(strategyId);
+      }
+
+      function applyBlueprint(index) {
+        const blueprint = strategyBlueprints[index];
+        if (!blueprint) {
+          return;
+        }
+        state.selectedType = blueprint.name || 'grid';
+        selectors.strategyRadios.forEach((radio) => {
+          radio.checked = radio.value === state.selectedType;
+        });
+        refreshChart(state.selectedType);
+
+        const blueprintSymbol = (blueprint.symbol || '').trim();
+        const symbolList = Array.isArray(availableSymbols) ? availableSymbols : [];
+        if (blueprintSymbol && symbolList.includes(blueprintSymbol)) {
+          selectors.symbolSelect.value = blueprintSymbol;
+          handleSymbolSelectChange();
+        } else if (blueprintSymbol && selectors.symbolSelect) {
+          selectors.symbolSelect.value = '__custom__';
+          handleSymbolSelectChange();
+          selectors.customSymbolInput.value = blueprintSymbol;
+        } else if (selectors.symbolSelect) {
+          selectors.symbolSelect.selectedIndex = symbolList.length ? 0 : selectors.symbolSelect.options.length - 1;
+          handleSymbolSelectChange();
+        }
+
+        if (selectors.venueInput) {
+          selectors.venueInput.value = (blueprint.venue || '').trim();
+        }
+
+        if (selectors.configInput) {
+          selectors.configInput.value = (blueprint.config_path || '').trim();
+        }
+
+        showToast(`${state.selectedType} preset loaded`);
+      }
+
+      async function deployBlueprint(index) {
+        const blueprint = strategyBlueprints[index];
+        if (!blueprint) {
+          return;
+        }
+
+        const payload = {
+          name: blueprint.name,
+          symbol: blueprint.symbol,
+          venue: blueprint.venue,
+          enabled: true,
+          config_path: blueprint.config_path || null,
+        };
+
+        if (!payload.name || !payload.symbol || !payload.venue) {
+          showToast('Blueprint is missing name, symbol, or venue', 'error');
+          return;
+        }
+
+        const key = `${payload.name}:${payload.symbol}:${payload.venue}`;
+        const settings = blueprintSettings[key] || { autoCompound: true, smartShield: false };
+
+        try {
+          const response = await fetch(`${API_BASE}/strategies/start`, {
+            method: 'POST',
+            headers: withAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(payload),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            if (response.status === 409) {
+              showToast('Strategy already running', 'info');
+            } else {
+              const detail = data.detail || 'Unable to deploy blueprint';
+              showToast(detail, 'error');
+            }
+            return;
+          }
+
+          if (data.instance?.id) {
+            state.selectedStrategyId = data.instance.id;
+          }
+          const descriptors = [];
+          if (settings.autoCompound) {
+            descriptors.push('Auto compound');
+          }
+          if (settings.smartShield) {
+            descriptors.push('Smart shield');
+          }
+          const suffix = descriptors.length ? ` with ${descriptors.join(' & ')}` : '';
+          showToast(`${payload.symbol} ${payload.name} launched${suffix}`);
+          await fetchStrategies();
+        } catch (error) {
+          console.error(error);
+          showToast(error.message, 'error');
+        }
+      }
+
+      selectors.form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const formData = new FormData(selectors.form);
+        const selectedRadio = selectors.form.querySelector('input[name="name"]:checked');
+        const selectedType = selectedRadio ? selectedRadio.value : 'grid';
+        const selectedSymbolOption = selectors.symbolSelect.value;
+        const resolvedSymbol =
+          selectedSymbolOption === '__custom__'
+            ? selectors.customSymbolInput.value.trim()
+            : selectedSymbolOption;
+
+        const venueValue = ((formData.get('venue') || '') + '').trim();
+        const configPathValue = ((formData.get('config_path') || '') + '').trim();
+
+        const payload = {
+          name: selectedType,
+          symbol: resolvedSymbol,
+          venue: venueValue,
+          enabled: formData.get('enabled') === 'on',
+          config_path: configPathValue || null,
+        };
+
+        if (!payload.symbol || !payload.venue) {
+          showToast('Symbol and venue are required', 'error');
+          return;
+        }
+
+        try {
+          const button = selectors.form.querySelector('button[type="submit"]');
+          button.disabled = true;
+          button.textContent = 'Deploying...';
+
+          const response = await fetch(`${API_BASE}/strategies/start`, {
+            method: 'POST',
+            headers: withAuthHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(payload),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(data.detail || 'Unable to deploy strategy');
+          }
+
+          if (data.instance?.id) {
+            state.selectedStrategyId = data.instance.id;
+          }
+
+          selectors.form.reset();
+          state.selectedType = payload.name;
+          const targetRadio = selectors.form.querySelector(`input[value="${payload.name}"]`);
+          if (targetRadio) {
+            targetRadio.checked = true;
+          }
+          const symbolList = Array.isArray(availableSymbols) ? availableSymbols : [];
+          if (selectors.symbolSelect) {
+            selectors.symbolSelect.selectedIndex = symbolList.length ? 0 : selectors.symbolSelect.options.length - 1;
+          }
+          handleSymbolSelectChange();
+          selectors.form.querySelector('#enabled-toggle').checked = true;
+          refreshChart(state.selectedType);
+
+          showToast(`${payload.symbol} ${payload.name} strategy started`);
+          await fetchStrategies();
+        } catch (error) {
+          console.error(error);
+          showToast(error.message, 'error');
+        } finally {
+          const button = selectors.form.querySelector('button[type="submit"]');
+          button.disabled = false;
+          button.textContent = 'Deploy strategy';
+        }
+      });
+
+      selectors.refreshButton.addEventListener('click', fetchStrategies);
+
+      function handleSymbolSelectChange() {
+        if (!selectors.symbolSelect || !selectors.customSymbolInput) {
+          return;
+        }
+        const value = selectors.symbolSelect.value;
+        if (value === '__custom__') {
+          selectors.customSymbolInput.style.display = 'block';
+          selectors.customSymbolInput.focus();
+        } else {
+          selectors.customSymbolInput.style.display = 'none';
+          selectors.customSymbolInput.value = '';
+        }
+      }
+
+      selectors.symbolSelect?.addEventListener('change', handleSymbolSelectChange);
+      selectors.strategyRadios.forEach((radio) => {
+        radio.addEventListener('change', (event) => {
+          state.selectedType = event.target.value;
+          refreshChart(state.selectedType);
+        });
+      });
+
+      function initialise() {
+        renderStrategies();
+        updateMetrics();
+        renderBlueprints();
+        handleSymbolSelectChange();
+        applyChartDataset(buildChartDataset(state.selectedType));
+        if (!availableSymbols.length && selectors.symbolSelect) {
+          selectors.symbolSelect.value = '__custom__';
+          handleSymbolSelectChange();
+        }
+        renderEvents();
+        refreshApiKeyButton();
+      }
+
+      initialise();
+    </script>
+  </body>
+</html>

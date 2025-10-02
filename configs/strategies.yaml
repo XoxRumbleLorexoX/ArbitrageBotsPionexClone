@@ -1,0 +1,82 @@
+---
+strategies:
+  - name: grid
+    symbol: EUR_USD
+    venue: oanda
+    config_path: configs/grid_example.yaml
+  - name: grid
+    symbol: BTC_USDT
+    venue: binance
+    config_path: configs/grid_example.yaml
+  - name: grid
+    symbol: ETH_USDT
+    venue: binance
+    config_path: configs/grid_example.yaml
+  - name: grid
+    symbol: SOL_USDT
+    venue: binance
+    config_path: configs/grid_example.yaml
+  - name: grid
+    symbol: DOGE_USDT
+    venue: binance
+    config_path: configs/grid_example.yaml
+  - name: grid
+    symbol: ADA_USDT
+    venue: binance
+    config_path: configs/grid_example.yaml
+  - name: grid
+    symbol: LTC_USDT
+    venue: binance
+    config_path: configs/grid_example.yaml
+  - name: grid
+    symbol: XRP_USDT
+    venue: binance
+    config_path: configs/grid_example.yaml
+  - name: grid
+    symbol: AVAX_USDT
+    venue: binance
+    config_path: configs/grid_example.yaml
+  - name: grid
+    symbol: MATIC_USDT
+    venue: binance
+    config_path: configs/grid_example.yaml
+  - name: arbitrage
+    symbol: EUR_USD
+    venue: multi
+    config_path: configs/arbitrage_example.yaml
+  - name: arbitrage
+    symbol: GBP_USD
+    venue: multi
+    config_path: configs/arbitrage_example.yaml
+  - name: arbitrage
+    symbol: USD_JPY
+    venue: multi
+    config_path: configs/arbitrage_example.yaml
+  - name: arbitrage
+    symbol: BTC_USDT
+    venue: triad
+    config_path: configs/arbitrage_example.yaml
+  - name: arbitrage
+    symbol: ETH_USDT
+    venue: triad
+    config_path: configs/arbitrage_example.yaml
+  - name: arbitrage
+    symbol: SOL_USDT
+    venue: triad
+    config_path: configs/arbitrage_example.yaml
+  - name: arbitrage
+    symbol: AVAX_USDT
+    venue: triad
+    config_path: configs/arbitrage_example.yaml
+  - name: arbitrage
+    symbol: ADA_USDT
+    venue: triad
+    config_path: configs/arbitrage_example.yaml
+  - name: arbitrage
+    symbol: EUR_GBP
+    venue: multi
+    config_path: configs/arbitrage_example.yaml
+  - name: arbitrage
+    symbol: GBP_JPY
+    venue: multi
+    config_path: configs/arbitrage_example.yaml
